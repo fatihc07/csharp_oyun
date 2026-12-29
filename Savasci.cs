@@ -1,32 +1,51 @@
+using System;
 using System.Drawing;
 
 namespace SavasciOyunu
 {
-    /// <summary>
-    /// Karakter ana sınıfından KALITIM (Inheritance) alan SAVAŞÇI çocuk sınıfı.
-    /// Özellikleri: Yüksek can, dayanıklı zırh ve güçlü yakın dövüş saldırısı.
-    /// </summary>
     public class Savasci : Karakter
     {
-        // Yapıcı metot, 'base(...)' ile ana sınıfın (Karakter) yapıcı metoduna kendi değerlerini gönderir.
+        public override string OzelYetenekAdi => "Öfke Darbesi";
+        public override string OzelYetenekAciklama => "Yüksek hasar vurur ve 18 HP yeniler.";
+        public override int OzelYetenekManaBedeli => 30;
+        public override string UltiAdi => "TİTAN KIYIMI";
+
         public Savasci(string ad)
-            : base(ad, "Savaşçı", maksimumCan: 140, temelGuc: 22, temaRengi: Color.Crimson)
+            : base(ad, "Savaşçı", maksimumCan: 155, maksimumMana: 60, temelGuc: 23, zirh: 4, temaRengi: Color.Crimson)
         {
         }
 
-        /// <summary>
-        /// Ana sınıftaki 'Saldir' metodunu Savaşçı'ya özel olarak eziyoruz (override).
-        /// Savaşçı kılıcıyla 22 ile 30 arasında güçlü bir hasar vurur.
-        /// </summary>
-        public override int Saldir(Karakter hedef)
+        public override int Saldir(Karakter hedef, double komboCarpani = 1.0)
         {
-            // Temel güç (22) üzerine 0 ile 8 arası rastgele ek hasar eklenir
-            int verilenHasar = TemelGuc + Rastgele.Next(0, 9);
+            SonSaldiriKritikMi = Rastgele.Next(0, 100) < (15 + KritikSansBonusu);
+            int hasar = TemelGuc + Rastgele.Next(0, 9);
+            if (SonSaldiriKritikMi) hasar = (int)(hasar * 1.5);
 
-            // Hedef karaktere hesaplanan hasarı uygula
-            hedef.HasarAl(verilenHasar);
+            ManaYenile(12);
+            OfkeEkle(20);
+            int net = hedef.HasarAl(HasarDuzenle(hasar, hedef, komboCarpani));
+            if (net > 0 && CanCalmaBonusu > 0) CanEkle(CanCalmaBonusu);
+            return net;
+        }
 
-            return verilenHasar;
+        public override int OzelYetenek(Karakter hedef, double komboCarpani = 1.0)
+        {
+            if (!ManaHarca(OzelYetenekManaBedeli)) return Saldir(hedef, komboCarpani);
+
+            SonSaldiriKritikMi = true;
+            OfkeEkle(25);
+            int hasar = TemelGuc + 18 + Rastgele.Next(0, 10);
+            CanEkle(18 + CanCalmaBonusu);
+            return hedef.HasarAl(HasarDuzenle(hasar, hedef, komboCarpani));
+        }
+
+        public override int UltiKullan(Karakter hedef)
+        {
+            Ofke = 0;
+            SonSaldiriKritikMi = true;
+            CanEkle(30);
+            int hasar = (int)(TemelGuc * 2.8) + 15;
+            return hedef.HasarAl(HasarDuzenle(hasar, hedef), zirhDelici: true);
         }
     }
 }

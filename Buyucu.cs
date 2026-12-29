@@ -1,30 +1,52 @@
+using System;
 using System.Drawing;
 
 namespace SavasciOyunu
 {
-    /// <summary>
-    /// Karakter ana sınıfından KALITIM (Inheritance) alan BÜYÜCÜ çocuk sınıfı.
-    /// Özellikleri: Düşük can ama çok yüksek büyü hasarı.
-    /// </summary>
     public class Buyucu : Karakter
     {
+        public override string OzelYetenekAdi => "Meteor Yağmuru";
+        public override string OzelYetenekAciklama => "Yıkıcı ateş hasarı verir ve hedefi 2 tur yakar.";
+        public override int OzelYetenekManaBedeli => 40;
+        public override string UltiAdi => "SÜPERNOVA";
+
         public Buyucu(string ad)
-            : base(ad, "Büyücü", maksimumCan: 95, temelGuc: 28, temaRengi: Color.MediumPurple)
+            : base(ad, "Büyücü", maksimumCan: 105, maksimumMana: 100, temelGuc: 28, zirh: 1, temaRengi: Color.MediumPurple)
         {
         }
 
-        /// <summary>
-        /// Ana sınıftaki 'Saldir' metodunu Büyücü'ye özel olarak eziyoruz (override).
-        /// Büyücü ateş topu fırlatarak 28 ile 38 arasında yüksek bir hasar vurur.
-        /// </summary>
-        public override int Saldir(Karakter hedef)
+        public override int Saldir(Karakter hedef, double komboCarpani = 1.0)
         {
-            // Temel güç (28) üzerine 0 ile 10 arası rastgele büyü hasarı eklenir
-            int verilenHasar = TemelGuc + Rastgele.Next(0, 11);
+            SonSaldiriKritikMi = Rastgele.Next(0, 100) < (20 + KritikSansBonusu);
+            int hasar = TemelGuc + Rastgele.Next(0, 11);
+            if (SonSaldiriKritikMi) hasar = (int)(hasar * 1.5);
 
-            hedef.HasarAl(verilenHasar);
+            ManaYenile(18);
+            OfkeEkle(20);
+            int net = hedef.HasarAl(HasarDuzenle(hasar, hedef, komboCarpani));
+            if (net > 0 && CanCalmaBonusu > 0) CanEkle(CanCalmaBonusu);
+            return net;
+        }
 
-            return verilenHasar;
+        public override int OzelYetenek(Karakter hedef, double komboCarpani = 1.0)
+        {
+            if (!ManaHarca(OzelYetenekManaBedeli)) return Saldir(hedef, komboCarpani);
+
+            SonSaldiriKritikMi = true;
+            OfkeEkle(25);
+            int hasar = TemelGuc + 24 + Rastgele.Next(0, 12);
+            hedef.YanmaUygula(2);
+            if (CanCalmaBonusu > 0) CanEkle(CanCalmaBonusu);
+            return hedef.HasarAl(HasarDuzenle(hasar, hedef, komboCarpani), zirhDelici: true);
+        }
+
+        public override int UltiKullan(Karakter hedef)
+        {
+            Ofke = 0;
+            SonSaldiriKritikMi = true;
+            hedef.YanmaUygula(3);
+            int hasar = (int)(TemelGuc * 3.0) + 12;
+            return hedef.HasarAl(HasarDuzenle(hasar, hedef), zirhDelici: true);
         }
     }
 }
