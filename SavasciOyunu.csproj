@@ -8,6 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- macOS/Linux ortamında da Windows Forms projesinin derlenebilmesi için -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Alt klasördeki Avalonia projesini WinForms derlemesinden hariç tut -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);KarakterHavuzu\**</DefaultItemExcludes>
   </PropertyGroup>
 
 </Project>
