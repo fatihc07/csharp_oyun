@@ -2,111 +2,448 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="KarakterHavuzu.MainWindow"
         Name="AnaPencere"
-        Title="Karakter Havuzu - OOP Seçim Ekranı"
-        Width="760" Height="480"
+        Title="Karakter Havuzu - 2D Taktiksel Izgara Arenası"
+        Width="1220" Height="740"
+        MinWidth="980" MinHeight="640"
         CanResize="True"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
-        Background="#181A24">
+        Background="#141720">
 
-  <Grid Margin="20" ColumnDefinitions="240, 20, *">
-    <!-- SOL PANEL: Karakter Havuzu Listesi -->
-    <Border Name="SolPanel" Grid.Column="0" Background="#202432" CornerRadius="12" Padding="15">
-      <Grid RowDefinitions="*, Auto">
-        <StackPanel Grid.Row="0" Spacing="12">
-          <TextBlock Text="KARAKTER HAVUZU" FontSize="15" FontWeight="Bold" Foreground="#F1C40F" Margin="0,0,0,5"/>
-
-        <Button Name="BtnSavasci" Click="KarakterSec_Click" Tag="Savasci"
-                HorizontalAlignment="Stretch" Padding="12" CornerRadius="8" Background="#2C3144">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="⚔️" FontSize="20"/>
-            <StackPanel>
-              <TextBlock Text="Savaşçı" FontWeight="Bold" Foreground="White"/>
-              <TextBlock Text="Yakın Dövüş / Tank" FontSize="11" Foreground="#A0A8C0"/>
-            </StackPanel>
+  <Grid>
+    <!-- ================================================================ -->
+    <!-- 1. LOBİ EKRANI: Karakter Havuzu + Maç Kurulumu                   -->
+    <!-- ================================================================ -->
+    <Grid Name="PanelLobi" Margin="20" ColumnDefinitions="280, 18, *">
+      <!-- Sol Panel: 5 Karakter Listesi -->
+      <Border Name="SolPanel" Grid.Column="0" Background="#1D2230" CornerRadius="14" Padding="16">
+        <Grid RowDefinitions="Auto, *, Auto">
+          <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,14">
+            <TextBlock Name="TxtMarka" Text="KARAKTER HAVUZU" FontSize="16" FontWeight="Bold" Foreground="#F1C40F"/>
+            <TextBlock Name="TxtMarkaAlt" Text="2D Taktiksel Izgara Arenası" FontSize="12" Foreground="#9AA4BF"/>
           </StackPanel>
-        </Button>
 
-        <Button Name="BtnBuyucu" Click="KarakterSec_Click" Tag="Buyucu"
-                HorizontalAlignment="Stretch" Padding="12" CornerRadius="8" Background="#2C3144">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="🔮" FontSize="20"/>
-            <StackPanel>
-              <TextBlock Text="Büyücü" FontWeight="Bold" Foreground="White"/>
-              <TextBlock Text="Yüksek Büyü Hasarı" FontSize="11" Foreground="#A0A8C0"/>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="9">
+              <Button Name="BtnSavasci" Click="KarakterSec_Click" Tag="Savasci"
+                      HorizontalAlignment="Stretch" Padding="11" CornerRadius="10"
+                      Background="#272D40" BorderThickness="2" BorderBrush="Transparent">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="⚔️" FontSize="22" VerticalAlignment="Center"/>
+                  <StackPanel>
+                    <TextBlock Text="Savaşçı" FontWeight="Bold" Foreground="White" FontSize="13"/>
+                    <TextBlock Text="Yakın Dövüş · Geri İtme" FontSize="11" Foreground="#A0A8C0"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+
+              <Button Name="BtnBuyucu" Click="KarakterSec_Click" Tag="Buyucu"
+                      HorizontalAlignment="Stretch" Padding="11" CornerRadius="10"
+                      Background="#272D40" BorderThickness="2" BorderBrush="Transparent">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="🔮" FontSize="22" VerticalAlignment="Center"/>
+                  <StackPanel>
+                    <TextBlock Text="Büyücü" FontWeight="Bold" Foreground="White" FontSize="13"/>
+                    <TextBlock Text="Menzilli · Alan Hasarı (+)" FontSize="11" Foreground="#A0A8C0"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+
+              <Button Name="BtnOkcu" Click="KarakterSec_Click" Tag="Okcu"
+                      HorizontalAlignment="Stretch" Padding="11" CornerRadius="10"
+                      Background="#272D40" BorderThickness="2" BorderBrush="Transparent">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="🏹" FontSize="22" VerticalAlignment="Center"/>
+                  <StackPanel>
+                    <TextBlock Text="Okçu" FontWeight="Bold" Foreground="White" FontSize="13"/>
+                    <TextBlock Text="4 Kare Menzil · Siper Delici" FontSize="11" Foreground="#A0A8C0"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+
+              <Button Name="BtnGolge" Click="KarakterSec_Click" Tag="Golge"
+                      HorizontalAlignment="Stretch" Padding="11" CornerRadius="10"
+                      Background="#272D40" BorderThickness="2" BorderBrush="Transparent">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="🌑" FontSize="22" VerticalAlignment="Center"/>
+                  <StackPanel>
+                    <TextBlock Text="Gölge" FontWeight="Bold" Foreground="White" FontSize="13"/>
+                    <TextBlock Text="Işınlanma · Pusu Suikastçısı" FontSize="11" Foreground="#A0A8C0"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+
+              <Button Name="BtnRunKoruyucu" Click="KarakterSec_Click" Tag="RunKoruyucu"
+                      HorizontalAlignment="Stretch" Padding="11" CornerRadius="10"
+                      Background="#272D40" BorderThickness="2" BorderBrush="Transparent">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="✨" FontSize="22" VerticalAlignment="Center"/>
+                  <StackPanel>
+                    <TextBlock Text="Rün Koruyucu" FontWeight="Bold" Foreground="White" FontSize="13"/>
+                    <TextBlock Text="İyileştirme · Takım Kalkanı" FontSize="11" Foreground="#A0A8C0"/>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
             </StackPanel>
-          </StackPanel>
-        </Button>
+          </ScrollViewer>
 
-        <Button Name="BtnOkcu" Click="KarakterSec_Click" Tag="Okcu"
-                HorizontalAlignment="Stretch" Padding="12" CornerRadius="8" Background="#2C3144">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="🏹" FontSize="20"/>
-            <StackPanel>
-              <TextBlock Text="Okçu" FontWeight="Bold" Foreground="White"/>
-              <TextBlock Text="Kritik Vuruş / Çevik" FontSize="11" Foreground="#A0A8C0"/>
+          <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
+            <Button Name="BtnIstatistikAc" Content="📊 İstatistikler ve Skor" Click="IstatistikAc_Click"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Padding="10" CornerRadius="8" Background="#2B3550" Foreground="White" FontWeight="Bold"/>
+            <Button Name="BtnTema" Content="☀️ Açık Mod" Click="TemaDegistir_Click"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Padding="10" CornerRadius="8" Background="#272D40" Foreground="White" FontWeight="Bold"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Sağ Panel: Seçili Karakter Detayı + Taktiksel Maç Kurulumu -->
+      <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16">
+          <!-- Karakter Detay Kartı -->
+          <Border Name="SagPanel" Background="#1D2230" CornerRadius="14" Padding="22">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="*, Auto">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                  <Border Name="BrdSimge" Width="62" Height="62" CornerRadius="31" Background="#E74C3C">
+                    <TextBlock Name="TxtSimge" Text="⚔️" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Name="TxtSinifAdi" Text="Savaşçı" FontSize="24" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Name="TxtAltBaslik" Text="Demir Şövalye" FontSize="13" Foreground="#9AA4BF"/>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- İsteğe Bağlı Özel İsim -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4" Width="220">
+                  <TextBlock Name="TxtIsimEtiket" Text="Özel Karakter Adı (opsiyonel)" FontSize="11" Foreground="#9AA4BF"/>
+                  <TextBox Name="TxtOzelAd" Watermark="Örn: Kara Şövalye" MaxLength="24"
+                           Background="#141720" Foreground="White" BorderBrush="#36405A"/>
+                </StackPanel>
+              </Grid>
+
+              <TextBlock Name="TxtAciklama" TextWrapping="Wrap" Foreground="#D0D6E8" FontSize="13.5" LineHeight="20"/>
+
+              <!-- 4 Taktiksel İstatistik Barı -->
+              <Grid ColumnDefinitions="*, 18, *" RowDefinitions="Auto, 10, Auto">
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                  <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Maksimum Can (HP)" Foreground="#9AA4BF" FontSize="12"/>
+                    <TextBlock Name="TxtCanDegeri" Grid.Column="1" Text="140 HP" Foreground="#2ECC71" FontWeight="Bold" FontSize="12"/>
+                  </Grid>
+                  <ProgressBar Name="PbCan" Minimum="0" Maximum="150" Value="140" Height="9" Foreground="#2ECC71" Background="#12151E" CornerRadius="5"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+                  <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Temel Saldırı Gücü" Foreground="#9AA4BF" FontSize="12"/>
+                    <TextBlock Name="TxtGucDegeri" Grid.Column="1" Text="22 Güç" Foreground="#E67E22" FontWeight="Bold" FontSize="12"/>
+                  </Grid>
+                  <ProgressBar Name="PbGuc" Minimum="0" Maximum="35" Value="22" Height="9" Foreground="#E67E22" Background="#12151E" CornerRadius="5"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4">
+                  <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Hareket Menzili" Foreground="#9AA4BF" FontSize="12"/>
+                    <TextBlock Name="TxtHareketDegeri" Grid.Column="1" Text="2 Kare" Foreground="#3498DB" FontWeight="Bold" FontSize="12"/>
+                  </Grid>
+                  <ProgressBar Name="PbHareket" Minimum="0" Maximum="4" Value="2" Height="9" Foreground="#3498DB" Background="#12151E" CornerRadius="5"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4">
+                  <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Saldırı Menzili" Foreground="#9AA4BF" FontSize="12"/>
+                    <TextBlock Name="TxtMenzilDegeri" Grid.Column="1" Text="1 Kare" Foreground="#F1C40F" FontWeight="Bold" FontSize="12"/>
+                  </Grid>
+                  <ProgressBar Name="PbMenzil" Minimum="0" Maximum="4" Value="1" Height="9" Foreground="#F1C40F" Background="#12151E" CornerRadius="5"/>
+                </StackPanel>
+              </Grid>
+
+              <!-- Özel Yetenek ve Saldırı Testi -->
+              <Grid ColumnDefinitions="*, 14, Auto">
+                <Border Name="SonucKutusu" Grid.Column="0" Background="#141720" CornerRadius="10" Padding="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Name="TxtOzelYetenekBaslik" Text="✨ Özel Yetenek: Kalkan Darbesi (Bekleme: 2 tur)" Foreground="#F1C40F" FontWeight="Bold" FontSize="12.5"/>
+                    <TextBlock Name="TxtOzelYetenekAciklama" TextWrapping="Wrap" Foreground="#C5CCE0" FontSize="12"/>
+                    <TextBlock Name="TxtSaldiriSonucu" Text="Saldırı testi için yandaki butona basabilirsin." Foreground="#7FD1AE" FontSize="12" Margin="0,4,0,0"/>
+                  </StackPanel>
+                </Border>
+
+                <Button Grid.Column="2" Content="⚡ Saldırı Testi" Click="SaldiriTesti_Click"
+                        VerticalAlignment="Stretch" VerticalContentAlignment="Center"
+                        Padding="16,10" CornerRadius="10" Background="#34495E" Foreground="White" FontWeight="Bold"/>
+              </Grid>
             </StackPanel>
-          </StackPanel>
-        </Button>
-        </StackPanel>
-
-        <!-- Tema Değiştirme Butonu -->
-        <Button Name="BtnTema" Grid.Row="1" Content="☀️ Açık Mod" Click="TemaDegistir_Click"
-                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                Padding="10" CornerRadius="8" Background="#2C3144" Foreground="White" FontWeight="Bold"/>
-      </Grid>
-    </Border>
-
-    <!-- SAĞ PANEL: Seçili Karakter Detayları -->
-    <Border Name="SagPanel" Grid.Column="2" Background="#202432" CornerRadius="12" Padding="24">
-      <Grid RowDefinitions="Auto, *, Auto">
-        <!-- Üst Başlık -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="15" Margin="0,0,0,15">
-          <Border Name="BrdSimge" Width="64" Height="64" CornerRadius="32" Background="#E74C3C">
-            <TextBlock Name="TxtSimge" Text="⚔️" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock Name="TxtSinifAdi" Text="Savaşçı" FontSize="24" FontWeight="Bold" Foreground="White"/>
-            <TextBlock Name="TxtAltBaslik" Text="Karakter Sınıfı" FontSize="13" Foreground="#A0A8C0"/>
-          </StackPanel>
-        </StackPanel>
 
-        <!-- Orta: Açıklama ve İstatistikler -->
-        <StackPanel Grid.Row="1" Spacing="16">
-          <TextBlock Name="TxtAciklama" TextWrapping="Wrap" Foreground="#D0D6E8" FontSize="14" LineHeight="20"/>
+          <!-- Taktiksel Maç Kurulum Kartı -->
+          <Border Name="KurulumPanel" Background="#1D2230" CornerRadius="14" Padding="22">
+            <StackPanel Spacing="14">
+              <TextBlock Name="TxtKurulumBaslik" Text="⚔️ Taktiksel Savaş Kurulumu (7×5 Izgara)" FontSize="17" FontWeight="Bold" Foreground="#F1C40F"/>
 
-          <StackPanel Spacing="6">
-            <Grid ColumnDefinitions="*, Auto">
-              <TextBlock Text="Maksimum Can (HP)" Foreground="#A0A8C0" FontSize="12"/>
-              <TextBlock Name="TxtCanDegeri" Grid.Column="1" Text="140 HP" Foreground="#2ECC71" FontWeight="Bold" FontSize="12"/>
-            </Grid>
-            <ProgressBar Name="PbCan" Minimum="0" Maximum="150" Value="140" Height="10" Foreground="#2ECC71" Background="#141620" CornerRadius="5"/>
-          </StackPanel>
+              <!-- Ayar Seçimleri -->
+              <Grid ColumnDefinitions="*, 12, *, 12, *">
+                <StackPanel Grid.Column="0" Spacing="5">
+                  <TextBlock Text="Maç Boyutu" FontSize="12" Foreground="#9AA4BF"/>
+                  <ComboBox Name="CmbMacBoyutu" HorizontalAlignment="Stretch" SelectionChanged="KurulumAyar_Changed">
+                    <ComboBoxItem Content="1v1 Düello"/>
+                    <ComboBoxItem Content="2v2 Takım Savaşı"/>
+                  </ComboBox>
+                </StackPanel>
 
-          <StackPanel Spacing="6">
-            <Grid ColumnDefinitions="*, Auto">
-              <TextBlock Text="Temel Saldırı Gücü" Foreground="#A0A8C0" FontSize="12"/>
-              <TextBlock Name="TxtGucDegeri" Grid.Column="1" Text="22 Güç" Foreground="#E67E22" FontWeight="Bold" FontSize="12"/>
-            </Grid>
-            <ProgressBar Name="PbGuc" Minimum="0" Maximum="40" Value="22" Height="10" Foreground="#E67E22" Background="#141620" CornerRadius="5"/>
-          </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="5">
+                  <TextBlock Text="Rakip / Yapay Zeka" FontSize="12" Foreground="#9AA4BF"/>
+                  <ComboBox Name="CmbRakipModu" HorizontalAlignment="Stretch" SelectionChanged="KurulumAyar_Changed">
+                    <ComboBoxItem Content="🧠 Taktiksel AI (Akıllı)"/>
+                    <ComboBoxItem Content="🤖 Agresif AI (Saldırgan)"/>
+                    <ComboBoxItem Content="👥 2 Kişilik PvP (Aynı Ekran)"/>
+                  </ComboBox>
+                </StackPanel>
 
-          <!-- Saldırı Testi Sonucu -->
-          <Border Name="SonucKutusu" Background="#181A24" CornerRadius="8" Padding="12">
-            <TextBlock Name="TxtSaldiriSonucu" Text="Saldırı testi için aşağıdaki butona basabilirsin." Foreground="#F1C40F" FontSize="13"/>
+                <StackPanel Grid.Column="4" Spacing="5">
+                  <TextBlock Text="Savaş Haritası" FontSize="12" Foreground="#9AA4BF"/>
+                  <ComboBox Name="CmbHarita" HorizontalAlignment="Stretch">
+                    <ComboBoxItem Content="Antik Arena"/>
+                    <ComboBoxItem Content="Karanlık Orman"/>
+                    <ComboBoxItem Content="Volkanik Geçit"/>
+                    <ComboBoxItem Content="🎲 Rastgele Harita"/>
+                  </ComboBox>
+                </StackPanel>
+              </Grid>
+
+              <!-- Kadro Ekleme Butonları -->
+              <Grid ColumnDefinitions="Auto, 10, Auto, 10, Auto, *, Auto">
+                <Button Name="BtnMaviEkle" Grid.Column="0" Content="+ Mavi Takıma Ekle" Click="MaviTakimaEkle_Click"
+                        Padding="14,9" CornerRadius="8" Background="#2563EB" Foreground="White" FontWeight="Bold"/>
+                <Button Name="BtnKirmiziEkle" Grid.Column="2" Content="+ Kırmızı Takıma Ekle" Click="KirmiziTakimaEkle_Click"
+                        Padding="14,9" CornerRadius="8" Background="#DC2626" Foreground="White" FontWeight="Bold"/>
+                <Button Grid.Column="4" Content="↺ Kadroyu Sıfırla" Click="KadroyuSifirla_Click"
+                        Padding="12,9" CornerRadius="8" Background="#36405A" Foreground="White"/>
+                <TextBlock Name="TxtKadroIpucu" Grid.Column="6" VerticalAlignment="Center" FontSize="12" Foreground="#9AA4BF"/>
+              </Grid>
+
+              <!-- Takım Önizleme Kutuları -->
+              <Grid ColumnDefinitions="*, 14, *">
+                <Border Name="KutuMaviKadro" Grid.Column="0" Background="#16213A" BorderBrush="#2563EB" BorderThickness="1.5" CornerRadius="10" Padding="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="MAVİ TAKIM (Oyuncu 1)" FontSize="11.5" FontWeight="Bold" Foreground="#60A5FA"/>
+                    <TextBlock Name="TxtMaviKadro" Text="1. Savaşçı" FontSize="13.5" Foreground="White" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+
+                <Border Name="KutuKirmiziKadro" Grid.Column="2" Background="#331B22" BorderBrush="#DC2626" BorderThickness="1.5" CornerRadius="10" Padding="12">
+                  <StackPanel Spacing="4">
+                    <TextBlock Name="TxtKirmiziBaslik" Text="KIRMIZI TAKIM (AI Otomatik)" FontSize="11.5" FontWeight="Bold" Foreground="#F87171"/>
+                    <TextBlock Name="TxtKirmiziKadro" Text="Rastgele rakip seçilecek" FontSize="13.5" Foreground="White" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- Başlat Butonu -->
+              <Button Name="BtnSavasiBaslat" Content="⚔️ TAKTİKSEL ARENAYA BAŞLA" Click="SavasiBaslat_Click"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Padding="15" CornerRadius="10" Background="#16A34A" Foreground="White" FontSize="15.5" FontWeight="Bold"/>
+            </StackPanel>
           </Border>
         </StackPanel>
+      </ScrollViewer>
+    </Grid>
 
-        <!-- Alt: Aksiyon Butonları -->
-        <Grid Grid.Row="2" ColumnDefinitions="*, 12, *" Margin="0,15,0,0">
-          <Button Grid.Column="0" Content="⚡ Saldırı Testi" Click="SaldiriTesti_Click"
-                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Padding="12" CornerRadius="8" Background="#34495E" Foreground="White" FontWeight="Bold"/>
-          <Button Grid.Column="2" Content="✔ Bu Karakteri Seç" Click="SecimiOnayla_Click"
-                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Padding="12" CornerRadius="8" Background="#27AE60" Foreground="White" FontWeight="Bold"/>
+    <!-- ================================================================ -->
+    <!-- 2. ARENA EKRANI: 7x5 Taktiksel Izgara Savaşı                     -->
+    <!-- ================================================================ -->
+    <Grid Name="PanelArena" IsVisible="False" Margin="16" RowDefinitions="Auto, 12, *">
+      <!-- Üst HUD -->
+      <Border Name="ArenaUstPanel" Grid.Row="0" Background="#1D2230" CornerRadius="12" Padding="14,10">
+        <Grid ColumnDefinitions="Auto, *, Auto">
+          <Button Grid.Column="0" Content="← Lobiye Dön" Click="LobiyeDon_Click"
+                  Padding="12,7" CornerRadius="8" Background="#333C52" Foreground="White" FontWeight="Bold"/>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
+            <TextBlock Name="TxtArenaHarita" Text="Antik Arena" FontSize="16" FontWeight="Bold" Foreground="#F1C40F"/>
+            <Border Name="BadgeTur" Background="#2B3550" CornerRadius="8" Padding="10,4">
+              <TextBlock Name="TxtTurBilgisi" Text="Tur 1" FontSize="13" FontWeight="Bold" Foreground="White"/>
+            </Border>
+            <Border Name="BadgeSira" Background="#2563EB" CornerRadius="8" Padding="12,4">
+              <TextBlock Name="TxtSiraBilgisi" Text="Mavi Sıra" FontSize="13" FontWeight="Bold" Foreground="White"/>
+            </Border>
+          </StackPanel>
+
+          <Button Name="BtnArenaTema" Grid.Column="2" Content="☀️ Açık Mod" Click="TemaDegistir_Click"
+                  Padding="12,7" CornerRadius="8" Background="#272D40" Foreground="White" FontWeight="Bold"/>
+        </Grid>
+      </Border>
+
+      <!-- Orta: Izgara + Sağ Kontrol Paneli -->
+      <Grid Grid.Row="2" ColumnDefinitions="*, 14, 340">
+        <!-- Sol: 7x5 Taktiksel Tahta + Canlı Önizleme + Lejant -->
+        <Grid Grid.Column="0" RowDefinitions="*, 10, Auto, 8, Auto">
+          <Border Name="TahtaCerceve" Grid.Row="0" Background="#1A1F2C" CornerRadius="14" Padding="12" BorderBrush="#2E364B" BorderThickness="1.5">
+            <UniformGrid Name="GridTahta" Rows="5" Columns="7"/>
+          </Border>
+
+          <!-- Canlı Hasar / AoE / Geri İtme Önizleme Çubuğu -->
+          <Border Name="OnizlemeKutusu" Grid.Row="2" Background="#1D2230" CornerRadius="10" Padding="14,9" BorderBrush="#34405A" BorderThickness="1">
+            <TextBlock Name="TxtOnizleme" Text="İpucu: Mavi karelere tıklayarak hareket et, kırmızı/yeşil hedefe tıkla veya fareyi üstüne getirip etkiyi önizle."
+                       Foreground="#E2E8F0" FontSize="13" FontWeight="SemiBold"/>
+          </Border>
+
+          <!-- Arazi Lejantı -->
+          <Border Name="LejantKutusu" Grid.Row="4" Background="#1A1F2C" CornerRadius="8" Padding="12,6">
+            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+              <TextBlock Text="🪨 Kaya: Engel (+12 çarpma)" Foreground="#9AA4BF" FontSize="11.5" Margin="0,0,16,0"/>
+              <TextBlock Text="🌲 Orman: -%25 hasar siperi" Foreground="#7FD1AE" FontSize="11.5" Margin="0,0,16,0"/>
+              <TextBlock Text="💧 Şifa Pınarı: Tur sonu +12 HP" Foreground="#60A5FA" FontSize="11.5" Margin="0,0,16,0"/>
+              <TextBlock Text="🔥 Lav: Tur sonu/itiş -12 HP" Foreground="#FB923C" FontSize="11.5" Margin="0,0,16,0"/>
+              <TextBlock Text="🔵 Hareket  🔴 Saldırı  🟢 Destek" Foreground="#CBD5E1" FontSize="11.5"/>
+            </WrapPanel>
+          </Border>
+        </Grid>
+
+        <!-- Sağ: Aktif Birim, Aksiyon Butonları ve Savaş Günlüğü -->
+        <Grid Grid.Column="2" RowDefinitions="Auto, 10, Auto, 10, *">
+          <!-- Aktif Birim Kartı -->
+          <Border Name="AktifBirimPanel" Grid.Row="0" Background="#1D2230" CornerRadius="12" Padding="14">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Name="BrdAktifSimge" Width="44" Height="44" CornerRadius="22" Background="#2563EB">
+                  <TextBlock Name="TxtAktifSimge" Text="⚔️" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Name="TxtAktifAd" Text="Savaşçı" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                  <TextBlock Name="TxtAktifSinif" Text="Mavi Takım" FontSize="12" Foreground="#9AA4BF"/>
+                </StackPanel>
+              </StackPanel>
+
+              <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Name="TxtAktifCan" Text="140 / 140 HP" FontSize="12" FontWeight="Bold" Foreground="#2ECC71"/>
+                <TextBlock Name="TxtAktifKalkan" Grid.Column="1" Text="🛡️ 0" FontSize="12" FontWeight="Bold" Foreground="#60A5FA"/>
+              </Grid>
+              <ProgressBar Name="PbAktifCan" Minimum="0" Maximum="140" Value="140" Height="9" Foreground="#2ECC71" Background="#11141C" CornerRadius="4"/>
+              <TextBlock Name="TxtAktifDurum" Text="Hareket: Hazır · Aksiyon: Hazır" FontSize="11.5" Foreground="#CBD5E1"/>
+            </StackPanel>
+          </Border>
+
+          <!-- Aksiyon Düğmeleri -->
+          <Border Name="AksiyonPanel" Grid.Row="2" Background="#1D2230" CornerRadius="12" Padding="12">
+            <StackPanel Spacing="8">
+              <Button Name="BtnNormalSaldiri" Content="⚔️ Normal Saldırı" Click="NormalSaldiriMod_Click"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Padding="10" CornerRadius="8" Background="#C0392B" Foreground="White" FontWeight="Bold"/>
+              <Button Name="BtnOzelYetenek" Content="✨ Özel Yetenek" Click="OzelYetenekMod_Click"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Padding="10" CornerRadius="8" Background="#7C3AED" Foreground="White" FontWeight="Bold"/>
+              <Grid ColumnDefinitions="*, 8, *">
+                <Button Name="BtnGeriAl" Grid.Column="0" Content="↩ Geri Al" Click="GeriAl_Click"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Padding="9" CornerRadius="8" Background="#36405A" Foreground="White" FontWeight="Bold"/>
+                <Button Name="BtnSavun" Grid.Column="2" Content="🛡️ Savun (+6)" Click="Savun_Click"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Padding="9" CornerRadius="8" Background="#2563EB" Foreground="White" FontWeight="Bold"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Savaş Günlüğü -->
+          <Border Name="GunlukPanel" Grid.Row="4" Background="#1D2230" CornerRadius="12" Padding="12">
+            <Grid RowDefinitions="Auto, 6, *">
+              <TextBlock Grid.Row="0" Text="Savaş Günlüğü" FontSize="13" FontWeight="Bold" Foreground="#F1C40F"/>
+              <ListBox Name="LstSavasGunlugu" Grid.Row="2" Background="#12151E" Foreground="#DCE3F0"
+                       BorderThickness="0" FontSize="11.5" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2"/>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
         </Grid>
       </Grid>
-    </Border>
+
+      <!-- Maç Sonu Özeti Katmanı -->
+      <Border Name="OverlayMacSonu" Grid.Row="0" Grid.RowSpan="3" IsVisible="False" Background="#AA0B0E17">
+        <Border Name="KartMacSonu" Width="460" Background="#1D2230" CornerRadius="16" Padding="26"
+                HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#F1C40F" BorderThickness="2">
+          <StackPanel Spacing="14">
+            <TextBlock Name="TxtMacSonuBaslik" Text="🏆 ZAFER!" FontSize="26" FontWeight="Bold" Foreground="#F1C40F" HorizontalAlignment="Center"/>
+            <TextBlock Name="TxtMacSonuAlt" Text="Mavi Takım 5. turda kazandı!" FontSize="14" Foreground="#D0D6E8" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+
+            <Border Background="#141720" CornerRadius="10" Padding="14">
+              <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, 8, Auto">
+                <TextBlock Name="TxtOzetMaviHasar" Grid.Row="0" Grid.Column="0" Text="Mavi Hasar: 0" Foreground="#60A5FA" FontWeight="Bold"/>
+                <TextBlock Name="TxtOzetKirmiziHasar" Grid.Row="0" Grid.Column="1" Text="Kırmızı Hasar: 0" Foreground="#F87171" FontWeight="Bold"/>
+                <TextBlock Name="TxtOzetOzel" Grid.Row="2" Grid.Column="0" Text="Özel Yetenek: 0" Foreground="#C084FC" FontWeight="Bold"/>
+                <TextBlock Name="TxtOzetTur" Grid.Row="2" Grid.Column="1" Text="Toplam Tur: 0" Foreground="#F1C40F" FontWeight="Bold"/>
+              </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*, 12, *">
+              <Button Grid.Column="0" Content="🔄 Rövanş" Click="Rovans_Click"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Padding="12" CornerRadius="9" Background="#16A34A" Foreground="White" FontWeight="Bold"/>
+              <Button Grid.Column="2" Content="🏠 Lobiye Dön" Click="LobiyeDon_Click"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Padding="12" CornerRadius="9" Background="#36405A" Foreground="White" FontWeight="Bold"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Border>
+    </Grid>
+
+    <!-- ================================================================ -->
+    <!-- 3. İSTATİSTİKLER EKRANI: JSON Skor Geçmişi                       -->
+    <!-- ================================================================ -->
+    <Grid Name="PanelIstatistik" IsVisible="False" Margin="20" RowDefinitions="Auto, 16, Auto, 16, *">
+      <Border Name="IstUstPanel" Grid.Row="0" Background="#1D2230" CornerRadius="12" Padding="16,12">
+        <Grid ColumnDefinitions="Auto, *, Auto">
+          <Button Grid.Column="0" Content="← Lobiye Dön" Click="LobiyeDon_Click"
+                  Padding="12,8" CornerRadius="8" Background="#333C52" Foreground="White" FontWeight="Bold"/>
+          <TextBlock Grid.Column="1" Text="📊 Maç İstatistikleri &amp; JSON Skor Geçmişi" FontSize="19" FontWeight="Bold"
+                     Foreground="#F1C40F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Button Grid.Column="2" Content="🗑️ Geçmişi Temizle" Click="SkorSifirla_Click"
+                  Padding="12,8" CornerRadius="8" Background="#991B1B" Foreground="White" FontWeight="Bold"/>
+        </Grid>
+      </Border>
+
+      <!-- Özet Kartları -->
+      <Grid Grid.Row="2" ColumnDefinitions="*, 14, *, 14, *, 14, *">
+        <Border Name="KartToplamMac" Grid.Column="0" Background="#1D2230" CornerRadius="12" Padding="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Toplam Maç" FontSize="12" Foreground="#9AA4BF"/>
+            <TextBlock Name="TxtIstToplamMac" Text="0" FontSize="26" FontWeight="Bold" Foreground="White"/>
+          </StackPanel>
+        </Border>
+        <Border Name="KartMaviGal" Grid.Column="2" Background="#1D2230" CornerRadius="12" Padding="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Mavi Galibiyet" FontSize="12" Foreground="#9AA4BF"/>
+            <TextBlock Name="TxtIstMaviGal" Text="0" FontSize="26" FontWeight="Bold" Foreground="#60A5FA"/>
+          </StackPanel>
+        </Border>
+        <Border Name="KartKirmiziGal" Grid.Column="4" Background="#1D2230" CornerRadius="12" Padding="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Kırmızı Galibiyet" FontSize="12" Foreground="#9AA4BF"/>
+            <TextBlock Name="TxtIstKirmiziGal" Text="0" FontSize="26" FontWeight="Bold" Foreground="#F87171"/>
+          </StackPanel>
+        </Border>
+        <Border Name="KartFavoriSinif" Grid.Column="6" Background="#1D2230" CornerRadius="12" Padding="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Favori Sınıf" FontSize="12" Foreground="#9AA4BF"/>
+            <TextBlock Name="TxtIstFavoriSinif" Text="Henüz yok" FontSize="18" FontWeight="Bold" Foreground="#F1C40F"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Son Maçlar -->
+      <Border Name="IstListePanel" Grid.Row="4" Background="#1D2230" CornerRadius="14" Padding="18">
+        <Grid RowDefinitions="Auto, 10, *">
+          <TextBlock Grid.Row="0" Text="Son Oynanan Maçlar" FontSize="15" FontWeight="Bold" Foreground="#F1C40F"/>
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Name="PanelSonMaclar" Spacing="8"/>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
   </Grid>
 </Window>
