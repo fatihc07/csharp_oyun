@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KarakterHavuzu")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+956d0dc0225ebcfa72bf3be58bafac5ac6423666")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cb483bc66f40bcee6c584176d937c37dd31530a2")]
 [assembly: System.Reflection.AssemblyProductAttribute("KarakterHavuzu")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KarakterHavuzu")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

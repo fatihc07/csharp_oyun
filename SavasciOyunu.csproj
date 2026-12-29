@@ -10,4 +10,10 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="KarakterHavuzu\**" />
+    <EmbeddedResource Remove="KarakterHavuzu\**" />
+    <None Remove="KarakterHavuzu\**" />
+  </ItemGroup>
+
 </Project>

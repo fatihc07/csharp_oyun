@@ -12,6 +12,7 @@ public partial class MainWindow : Window
     private readonly Savasci savasci = new Savasci("Demir Şövalye");
     private readonly Buyucu buyucu = new Buyucu("Ateş Büyücüsü");
     private readonly Okcu okcu = new Okcu("Orman Okçusu");
+    private readonly Suikastci suikastci = new Suikastci("Gölge Suikastçısı");
 
     private Karakter seciliKarakter;
     private bool koyuMod = true;
@@ -29,9 +30,10 @@ public partial class MainWindow : Window
         {
             seciliKarakter = tag switch
             {
-                "Buyucu" => buyucu,
-                "Okcu"   => okcu,
-                _        => savasci
+                "Buyucu"    => buyucu,
+                "Okcu"      => okcu,
+                "Suikastci" => suikastci,
+                _           => savasci
             };
             ArayuzuGuncelle(seciliKarakter);
             SesCal(seciliKarakter);
@@ -44,10 +46,11 @@ public partial class MainWindow : Window
 
         string sesYolu = k switch
         {
-            Savasci => "/System/Library/Sounds/Hero.aiff",
-            Buyucu  => "/System/Library/Sounds/Glass.aiff",
-            Okcu    => "/System/Library/Sounds/Pop.aiff",
-            _       => "/System/Library/Sounds/Tink.aiff"
+            Savasci   => "/System/Library/Sounds/Hero.aiff",
+            Buyucu    => "/System/Library/Sounds/Glass.aiff",
+            Okcu      => "/System/Library/Sounds/Pop.aiff",
+            Suikastci => "/System/Library/Sounds/Submarine.aiff",
+            _         => "/System/Library/Sounds/Tink.aiff"
         };
 
         try

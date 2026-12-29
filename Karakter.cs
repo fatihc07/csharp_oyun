@@ -17,6 +17,7 @@ namespace SavasciOyunu
         public string SinifAdi { get; protected set; }
         public int Can { get; protected set; }
         public int MaksimumCan { get; protected set; }
+        public int Kalkan { get; protected set; }
         public int TemelGuc { get; protected set; }
         public Color TemaRengi { get; protected set; }
 
@@ -53,11 +54,22 @@ namespace SavasciOyunu
 
         /// <summary>
         /// Karakterin hasar almasını sağlayan ortak metot.
-        /// Can değerinin 0'ın altına düşmesini engeller.
+        /// Önce Kalkan varsa hasarı kalkandan düşer, kalan hasarı candan düşer.
         /// </summary>
         public void HasarAl(int miktar)
         {
             if (miktar < 0) return; // Negatif hasar olamaz
+
+            if (Kalkan > 0)
+            {
+                if (Kalkan >= miktar)
+                {
+                    Kalkan -= miktar;
+                    return;
+                }
+                miktar -= Kalkan;
+                Kalkan = 0;
+            }
 
             Can -= miktar;
             if (Can < 0)
@@ -67,11 +79,32 @@ namespace SavasciOyunu
         }
 
         /// <summary>
-        /// Oyunu yeniden başlatırken karakterin canını tekrar doldurur.
+        /// Karaktere belirtilen miktarda geçici kalkan ekler.
+        /// </summary>
+        public void KalkanEkle(int miktar)
+        {
+            if (miktar <= 0) return;
+            Kalkan += miktar;
+        }
+
+        /// <summary>
+        /// İksir kullanarak karakterin canını MaksimumCan sınırını aşmadan yeniler.
+        /// </summary>
+        public int IksirIc(int miktar)
+        {
+            if (miktar <= 0 || !HayattaMi) return 0;
+            int oncekiCan = Can;
+            Can = Math.Min(MaksimumCan, Can + miktar);
+            return Can - oncekiCan;
+        }
+
+        /// <summary>
+        /// Oyunu yeniden başlatırken karakterin canını tekrar doldurur ve kalkanı sıfırlar.
         /// </summary>
         public void CanYenile()
         {
             Can = MaksimumCan;
+            Kalkan = 0;
         }
     }
 }
