@@ -23,14 +23,13 @@ namespace SavasciOyunu
 
             // %30 kritik vuruş şansı (0 ile 99 arası sayı 30'dan küçükse)
             bool kritikVurus = Rastgele.Next(0, 100) < 30;
+            SonVurusKritikMi = kritikVurus;
             if (kritikVurus)
             {
                 verilenHasar *= 2;
             }
 
-            hedef.HasarAl(verilenHasar);
-
-            return verilenHasar;
+            return hedef.HasarAl(verilenHasar);
         }
     }
 }

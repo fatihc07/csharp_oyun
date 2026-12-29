@@ -19,6 +19,12 @@ namespace SavasciOyunu
         public int MaksimumCan { get; protected set; }
         public int TemelGuc { get; protected set; }
         public Color TemaRengi { get; protected set; }
+        public bool SavunmadaMi { get; protected set; }
+        public int IksirHakki { get; protected set; } = 2;
+        public bool SonVurusKritikMi { get; protected set; }
+
+        // İksir iyileştirme miktarı (tüm sınıflar için ortak)
+        public const int IksirIyilesmeMiktari = 35;
 
         // Rastgele sayı üretimi için tüm alt sınıfların kullanabileceği ortak Random nesnesi
         protected static readonly Random Rastgele = new Random();
@@ -53,25 +59,61 @@ namespace SavasciOyunu
 
         /// <summary>
         /// Karakterin hasar almasını sağlayan ortak metot.
-        /// Can değerinin 0'ın altına düşmesini engeller.
+        /// Savunmadaysa alınan hasarı %50 azaltır ve can değerinin 0'ın altına düşmesini engeller.
         /// </summary>
-        public void HasarAl(int miktar)
+        /// <returns>Gerçekte uygulanan hasar miktarı</returns>
+        public int HasarAl(int miktar)
         {
-            if (miktar < 0) return; // Negatif hasar olamaz
+            if (miktar < 0) return 0; // Negatif hasar olamaz
+
+            if (SavunmadaMi)
+            {
+                miktar = (int)Math.Ceiling(miktar / 2.0);
+                SavunmadaMi = false; // Kalkan bir saldırıyı karşıladıktan sonra kapanır
+            }
 
             Can -= miktar;
             if (Can < 0)
             {
                 Can = 0; // Can 0'ın altına düşerse 0'da sabitlenir
             }
+
+            return miktar;
         }
 
         /// <summary>
-        /// Oyunu yeniden başlatırken karakterin canını tekrar doldurur.
+        /// Karakteri savunma pozisyonuna alır; bir sonraki saldırıdan %50 daha az hasar alır.
+        /// </summary>
+        public void SavunmayaGec()
+        {
+            SavunmadaMi = true;
+        }
+
+        /// <summary>
+        /// Karakterin iyileşme iksiri içmesini sağlar.
+        /// İksir hakkı yoksa veya canı zaten tamamsa 0 döner ve iksir harcanmaz.
+        /// </summary>
+        /// <returns>İyileştirilen toplam can miktarı</returns>
+        public int IksirIc()
+        {
+            if (IksirHakki <= 0 || Can >= MaksimumCan)
+                return 0;
+
+            int oncekiCan = Can;
+            Can = Math.Min(MaksimumCan, Can + IksirIyilesmeMiktari);
+            IksirHakki--;
+            return Can - oncekiCan;
+        }
+
+        /// <summary>
+        /// Oyunu yeniden başlatırken karakterin canını, iksir hakkını ve savunma durumunu sıfırlar.
         /// </summary>
         public void CanYenile()
         {
             Can = MaksimumCan;
+            SavunmadaMi = false;
+            IksirHakki = 2;
+            SonVurusKritikMi = false;
         }
     }
 }

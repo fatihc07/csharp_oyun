@@ -10,4 +10,11 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Alt klasördeki Avalonia projesinin bu proje tarafından derlenmesini engelle -->
+    <Compile Remove="KarakterHavuzu\**" />
+    <EmbeddedResource Remove="KarakterHavuzu\**" />
+    <None Remove="KarakterHavuzu\**" />
+  </ItemGroup>
+
 </Project>

@@ -19,12 +19,12 @@ namespace SavasciOyunu
         /// </summary>
         public override int Saldir(Karakter hedef)
         {
+            SonVurusKritikMi = false;
+
             // Temel güç (28) üzerine 0 ile 10 arası rastgele büyü hasarı eklenir
             int verilenHasar = TemelGuc + Rastgele.Next(0, 11);
 
-            hedef.HasarAl(verilenHasar);
-
-            return verilenHasar;
+            return hedef.HasarAl(verilenHasar);
         }
     }
 }

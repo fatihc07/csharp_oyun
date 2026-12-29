@@ -16,15 +16,20 @@ namespace SavasciOyunu
         private ComboBox cmbSinifSecimi = null!;
         private Button btnBaslat = null!;
         private Button btnSaldir = null!;
+        private Button btnSavun = null!;
+        private Button btnIksir = null!;
         private PictureBox pbArena = null!;
         private ListBox lstSavasGunlugu = null!;
         private Label lblDurum = null!;
 
         // --- ANİMASYON DEĞİŞKENLERİ ---
         private System.Windows.Forms.Timer animasyonTimer = null!;
-        private int efektAdimi = 0;          // 0 = efekt yok, 1..10 = saldırı efekti oynuyor
+        private int efektAdimi = 0;          // 0 = efekt yok, 1..10 = saldırı/efekt animasyonu
         private bool oyuncuSaldiriyor = true; // Efektin yönünü belirler
-        private string sonHasarYazisi = "";   // Ekranda uçan "-25 HP" yazısı
+        private string sonHasarYazisi = "";   // Ekranda uçan "-25 HP" veya "+35 HP" yazısı
+        private Color sonHasarRengi = Color.Yellow;
+        private bool iyilesmeEfekti = false;
+        private bool kalkanEfekti = false;
 
         public Form1()
         {
@@ -100,20 +105,48 @@ namespace SavasciOyunu
             };
             pbArena.Paint += PbArena_Paint; // Çizim olayını bağlıyoruz
 
-            // 3. Alt Sol: Saldır Butonu
+            // 3. Alt Sol: Savaş Aksiyon Butonları (Saldır, Savun, İksir)
             btnSaldir = new Button
             {
                 Text = "⚔ SALDIR!",
                 Location = new Point(20, 415),
-                Size = new Size(240, 65),
+                Size = new Size(240, 62),
                 BackColor = Color.FromArgb(231, 76, 60),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 15F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnSaldir.FlatAppearance.BorderSize = 0;
             btnSaldir.Click += BtnSaldir_Click;
+
+            btnSavun = new Button
+            {
+                Text = "🛡 SAVUN",
+                Location = new Point(20, 487),
+                Size = new Size(115, 48),
+                BackColor = Color.FromArgb(41, 128, 185),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnSavun.FlatAppearance.BorderSize = 0;
+            btnSavun.Click += BtnSavun_Click;
+
+            btnIksir = new Button
+            {
+                Text = "🧪 İKSİR (2)",
+                Location = new Point(145, 487),
+                Size = new Size(115, 48),
+                BackColor = Color.FromArgb(39, 174, 96),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnIksir.FlatAppearance.BorderSize = 0;
+            btnIksir.Click += BtnIksir_Click;
 
             // 4. Alt Sağ: Savaş Günlüğü (Log)
             Label lblGunluk = new Label
@@ -142,7 +175,7 @@ namespace SavasciOyunu
             this.Controls.AddRange(new Control[]
             {
                 lblSec, cmbSinifSecimi, btnBaslat, lblDurum,
-                pbArena, btnSaldir, lblGunluk, lstSavasGunlugu
+                pbArena, btnSaldir, btnSavun, btnIksir, lblGunluk, lstSavasGunlugu
             });
         }
 
@@ -171,12 +204,21 @@ namespace SavasciOyunu
 
             lstSavasGunlugu.Items.Clear();
             GunlugeEkle($"Yeni savaş başladı! {oyuncu.Ad} vs {rakip.Ad}");
-            lblDurum.Text = "Sıra sende! Saldır butonuna bas.";
+            lblDurum.Text = "Sıra sende! Bir hamle seç.";
             lblDurum.ForeColor = Color.Gold;
             btnSaldir.Enabled = true;
+            btnSavun.Enabled = true;
+            IksirButonunuGuncelle();
             efektAdimi = 0;
 
             pbArena.Invalidate(); // Arenayı yeniden çiz
+        }
+
+        private void IksirButonunuGuncelle()
+        {
+            if (oyuncu == null) return;
+            btnIksir.Text = $"🧪 İKSİR ({oyuncu.IksirHakki})";
+            btnIksir.Enabled = oyuncu.HayattaMi && rakip != null && rakip.HayattaMi && oyuncu.IksirHakki > 0;
         }
 
         /// <summary>
@@ -189,11 +231,15 @@ namespace SavasciOyunu
 
             // 1. Oyuncu saldırıyor (Karakter.Saldir metodu alt sınıfa göre çalışır!)
             int oyuncuHasari = oyuncu.Saldir(rakip);
-            GunlugeEkle($"[SEN] {oyuncu.SinifAdi} saldırısı -> {rakip.Ad} -{oyuncuHasari} HP aldı! (Kalan: {rakip.Can})");
+            string kritikNotu = oyuncu.SonVurusKritikMi ? " (KRİTİK!)" : "";
+            GunlugeEkle($"[SEN] {oyuncu.SinifAdi} saldırısı{kritikNotu} -> {rakip.Ad} -{oyuncuHasari} HP aldı! (Kalan: {rakip.Can})");
 
             // Saldırı efektini başlat
             oyuncuSaldiriyor = true;
-            sonHasarYazisi = $"-{oyuncuHasari} HP";
+            iyilesmeEfekti = false;
+            kalkanEfekti = false;
+            sonHasarYazisi = oyuncu.SonVurusKritikMi ? $"KRİTİK! -{oyuncuHasari} HP" : $"-{oyuncuHasari} HP";
+            sonHasarRengi = oyuncu.SonVurusKritikMi ? Color.Orange : Color.Yellow;
             efektAdimi = 1;
             animasyonTimer.Start();
 
@@ -205,20 +251,95 @@ namespace SavasciOyunu
             }
 
             // 2. Rakip hayattaysa karşı saldırı yapar
+            RakipTuruOyna();
+            pbArena.Invalidate();
+        }
+
+        /// <summary>
+        /// Savun butonuna basıldığında oyuncu kalkan kaldırır ve rakibin bir sonraki saldırısından %50 az hasar alır.
+        /// </summary>
+        private void BtnSavun_Click(object? sender, EventArgs e)
+        {
+            if (oyuncu == null || rakip == null || !oyuncu.HayattaMi || !rakip.HayattaMi)
+                return;
+
+            oyuncu.SavunmayaGec();
+            GunlugeEkle($"[SEN] {oyuncu.Ad} savunmaya geçti! (Sonraki saldırıdan %50 az hasar alacak)");
+
+            oyuncuSaldiriyor = false;
+            iyilesmeEfekti = false;
+            kalkanEfekti = true;
+            sonHasarYazisi = "KALKAN!";
+            sonHasarRengi = Color.DeepSkyBlue;
+            efektAdimi = 1;
+            animasyonTimer.Start();
+
+            RakipTuruOyna();
+            pbArena.Invalidate();
+        }
+
+        /// <summary>
+        /// İksir butonuna basıldığında oyuncu iyileşir, ardından rakip saldırır.
+        /// </summary>
+        private void BtnIksir_Click(object? sender, EventArgs e)
+        {
+            if (oyuncu == null || rakip == null || !oyuncu.HayattaMi || !rakip.HayattaMi)
+                return;
+
+            int iyilesen = oyuncu.IksirIc();
+            if (iyilesen == 0)
+            {
+                lblDurum.Text = oyuncu.IksirHakki <= 0
+                    ? "İksirin kalmadı!"
+                    : "Canın zaten tamamen dolu!";
+                lblDurum.ForeColor = Color.Orange;
+                return;
+            }
+
+            GunlugeEkle($"[SEN] {oyuncu.Ad} iksir içti! (+{iyilesen} HP, Yeni Can: {oyuncu.Can}, Kalan İksir: {oyuncu.IksirHakki})");
+            oyuncuSaldiriyor = false;
+            iyilesmeEfekti = true;
+            kalkanEfekti = false;
+            sonHasarYazisi = $"+{iyilesen} HP";
+            sonHasarRengi = Color.LimeGreen;
+            efektAdimi = 1;
+            animasyonTimer.Start();
+
+            IksirButonunuGuncelle();
+            RakipTuruOyna();
+            pbArena.Invalidate();
+        }
+
+        private void RakipTuruOyna()
+        {
+            if (oyuncu == null || rakip == null || !oyuncu.HayattaMi || !rakip.HayattaMi)
+                return;
+
+            bool oyuncuKalkanliydi = oyuncu.SavunmadaMi;
             int rakipHasari = rakip.Saldir(oyuncu);
-            GunlugeEkle($"[RAKİP] {rakip.SinifAdi} saldırısı -> {oyuncu.Ad} -{rakipHasari} HP aldı! (Kalan: {oyuncu.Can})");
+            string kritikNotu = rakip.SonVurusKritikMi ? " (KRİTİK!)" : "";
+            string kalkanNotu = oyuncuKalkanliydi ? " [KALKAN %50]" : "";
+            GunlugeEkle($"[RAKİP] {rakip.SinifAdi} saldırısı{kritikNotu}{kalkanNotu} -> {oyuncu.Ad} -{rakipHasari} HP aldı! (Kalan: {oyuncu.Can})");
 
             if (!oyuncu.HayattaMi)
             {
                 OyunuBitir(kazandiMi: false);
             }
-
-            pbArena.Invalidate();
+            else
+            {
+                lblDurum.Text = oyuncuKalkanliydi
+                    ? $"Kalkan {rakipHasari} hasara indirdi! Sıra sende."
+                    : "Sıra sende! Bir hamle seç.";
+                lblDurum.ForeColor = oyuncuKalkanliydi ? Color.DeepSkyBlue : Color.Gold;
+                IksirButonunuGuncelle();
+            }
         }
 
         private void OyunuBitir(bool kazandiMi)
         {
             btnSaldir.Enabled = false;
+            btnSavun.Enabled = false;
+            btnIksir.Enabled = false;
             if (kazandiMi)
             {
                 lblDurum.Text = "TEBRİKLER! SAVAŞI KAZANDIN!";
@@ -272,23 +393,44 @@ namespace SavasciOyunu
             KarakterCiz(g, oyuncu, x: 160, y: 150, solaBaksin: false);
             KarakterCiz(g, rakip, x: 640, y: 150, solaBaksin: true);
 
-            // Eğer saldırı animasyonu aktifse araya efekt çiz
+            // Eğer saldırı/iksir/kalkan animasyonu aktifse efekt çiz
             if (efektAdimi > 0)
             {
                 int baslangicX = oyuncuSaldiriyor ? 230 : 620;
                 int bitisX = oyuncuSaldiriyor ? 620 : 230;
                 int mevcutX = baslangicX + (bitisX - baslangicX) * efektAdimi / 10;
 
-                using (SolidBrush efektFirca = new SolidBrush(Color.OrangeRed))
+                if (iyilesmeEfekti)
                 {
-                    g.FillEllipse(efektFirca, mevcutX - 12, 185, 24, 24);
+                    using (Pen iyilesmeKalemi = new Pen(Color.LimeGreen, 3))
+                    {
+                        g.DrawEllipse(iyilesmeKalemi, 145 - efektAdimi, 130 - efektAdimi, 80 + efektAdimi * 2, 135 + efektAdimi * 2);
+                    }
+                }
+                else if (kalkanEfekti)
+                {
+                    using (Pen kalkanKalemi = new Pen(Color.DeepSkyBlue, 4))
+                    {
+                        g.DrawEllipse(kalkanKalemi, 140, 130, 90, 135);
+                    }
+                    using (SolidBrush efektFirca = new SolidBrush(Color.OrangeRed))
+                    {
+                        g.FillEllipse(efektFirca, mevcutX - 10, 187, 20, 20);
+                    }
+                }
+                else
+                {
+                    using (SolidBrush efektFirca = new SolidBrush(Color.OrangeRed))
+                    {
+                        g.FillEllipse(efektFirca, mevcutX - 12, 185, 24, 24);
+                    }
                 }
 
-                // Hedefin üstünde hasar yazısı
-                using (Font hasarFont = new Font("Segoe UI", 14F, FontStyle.Bold))
-                using (SolidBrush yaziFirca = new SolidBrush(Color.Yellow))
+                // Hedefin üstünde hasar veya iyileşme yazısı
+                using (Font hasarFont = new Font("Segoe UI", 13F, FontStyle.Bold))
+                using (SolidBrush yaziFirca = new SolidBrush(sonHasarRengi))
                 {
-                    g.DrawString(sonHasarYazisi, hasarFont, yaziFirca, bitisX - 30, 100 - efektAdimi * 3);
+                    g.DrawString(sonHasarYazisi, hasarFont, yaziFirca, bitisX - 45, 100 - efektAdimi * 3);
                 }
             }
         }
@@ -334,7 +476,16 @@ namespace SavasciOyunu
                 g.FillEllipse(Brushes.PeachPuff, x + 7, y - 10, 36, 36);
             }
 
-            // 3. Sınıfa Özel Aksesuarlar (Kılıç / Asa / Yay)
+            // 3. Savunma kalkanı aktifse karakterin etrafında mavi halka çiz
+            if (k.SavunmadaMi && k.HayattaMi)
+            {
+                using (Pen kalkanKalemi = new Pen(Color.DeepSkyBlue, 4))
+                {
+                    g.DrawEllipse(kalkanKalemi, x - 20, y - 20, 90, 135);
+                }
+            }
+
+            // 4. Sınıfa Özel Aksesuarlar (Kılıç / Asa / Yay)
             int yon = solaBaksin ? -1 : 1;
             int silahX = solaBaksin ? x - 15 : x + 55;
 

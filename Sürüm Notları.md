@@ -1,5 +1,11 @@
 # Sürüm Notları
 
+## Son Güncellemeler (Savunma Kalkanı ve İksir Mekanikleri)
+- **Savunma (Kalkan) Sistemi:** `SavasciOyunu` arenasına `SAVUN` butonu eklendi; karakter savunma pozisyonuna geçtiğinde bir sonraki saldırıdan %50 daha az hasar alır ve arenada kalkan halkası gösterilir.
+- **İyileşme İksiri Sistemi:** Her karakter savaşa 2 adet iyileşme iksiriyle (`IksirHakki`) başlar; `İKSİR` butonu ile +35 HP (maksimum canı aşmayacak şekilde) yenilenebilir.
+- **Kritik Vuruş Vurgusu:** Okçu'nun %30 ihtimalle yaptığı kritik vuruşlar artık savaş günlüğünde ve arena üzerinde `KRİTİK!` etiketiyle vurgulanır.
+- **Derleme Düzeltmesi:** `SavasciOyunu.csproj` içine `KarakterHavuzu/**` hariç tutma kuralı eklendi, böylece iki proje çakışmadan ayrı ayrı derlenebilir.
+
 ## Son Güncellemeler (Tam Ekran Başlangıç)
 - **Tam Ekran Açılış:** `KarakterHavuzu` penceresi ilk açıldığında tam ekran (`WindowState="Maximized"`) olarak açılacak şekilde güncellendi.
 
