@@ -1,5 +1,9 @@
 # Sürüm Notları
 
+## Son Güncellemeler (Suikastçı Sınıfı)
+- **Yeni Karakter Sınıfı (`Suikastci`):** Hem `SavasciOyunu` hem de `KarakterHavuzu` projelerine `Karakter` sınıfından türeyen `Suikastci` sınıfı eklendi (%35 kritik vuruş şansı ile 2 kat hasar, arenada kapüşon ve çift hançer çizimi).
+- **Derleme Düzeltmesi:** `SavasciOyunu.csproj` dosyasının `KarakterHavuzu` klasöründeki kaynak dosyaları yanlışlıkla derlemeye dahil etmesi engellendi.
+
 ## Son Güncellemeler (Tam Ekran Başlangıç)
 - **Tam Ekran Açılış:** `KarakterHavuzu` penceresi ilk açıldığında tam ekran (`WindowState="Maximized"`) olarak açılacak şekilde güncellendi.
 

@@ -63,7 +63,7 @@ namespace SavasciOyunu
                 BackColor = Color.FromArgb(40, 44, 60),
                 ForeColor = Color.White
             };
-            cmbSinifSecimi.Items.AddRange(new object[] { "Savaşçı", "Büyücü", "Okçu" });
+            cmbSinifSecimi.Items.AddRange(new object[] { "Savaşçı", "Büyücü", "Okçu", "Suikastçı" });
             cmbSinifSecimi.SelectedIndex = 0;
 
             btnBaslat = new Button
@@ -154,19 +154,21 @@ namespace SavasciOyunu
             // Oyuncu nesnesini seçime göre oluştur (Polimorfizm)
             oyuncu = secilenSinif switch
             {
-                "Büyücü" => new Buyucu("Sen (Büyücü)"),
-                "Okçu"   => new Okcu("Sen (Okçu)"),
-                _        => new Savasci("Sen (Savaşçı)")
+                "Büyücü"    => new Buyucu("Sen (Büyücü)"),
+                "Okçu"      => new Okcu("Sen (Okçu)"),
+                "Suikastçı" => new Suikastci("Sen (Suikastçı)"),
+                _           => new Savasci("Sen (Savaşçı)")
             };
 
             // Rakip için rastgele bir sınıf seç
-            string[] siniflar = { "Savaşçı", "Büyücü", "Okçu" };
+            string[] siniflar = { "Savaşçı", "Büyücü", "Okçu", "Suikastçı" };
             string rakipSinif = siniflar[new Random().Next(siniflar.Length)];
             rakip = rakipSinif switch
             {
-                "Büyücü" => new Buyucu("Rakip Büyücü"),
-                "Okçu"   => new Okcu("Rakip Okçu"),
-                _        => new Savasci("Rakip Savaşçı")
+                "Büyücü"    => new Buyucu("Rakip Büyücü"),
+                "Okçu"      => new Okcu("Rakip Okçu"),
+                "Suikastçı" => new Suikastci("Rakip Suikastçı"),
+                _           => new Savasci("Rakip Savaşçı")
             };
 
             lstSavasGunlugu.Items.Clear();
@@ -369,6 +371,23 @@ namespace SavasciOyunu
                 using (Pen yayKalemi = new Pen(Color.BurlyWood, 4))
                 {
                     g.DrawArc(yayKalemi, silahX - 10, y + 20, 25, 60, solaBaksin ? 90 : -90, 180);
+                }
+            }
+            else if (k is Suikastci)
+            {
+                // Suikastçı Kapüşonu
+                Point[] kapuson = {
+                    new Point(x + 4, y + 2),
+                    new Point(x + 46, y + 2),
+                    new Point(x + 25, y - 24)
+                };
+                g.FillPolygon(Brushes.Indigo, kapuson);
+
+                // Çift Hançer
+                using (Pen hancerKalemi = new Pen(Color.Silver, 3))
+                {
+                    g.DrawLine(hancerKalemi, silahX, y + 65, silahX + (18 * yon), y + 40);
+                    g.DrawLine(hancerKalemi, silahX - (6 * yon), y + 75, silahX + (14 * yon), y + 52);
                 }
             }
         }
