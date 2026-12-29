@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -8,13 +9,15 @@ namespace SavasciOyunu
     public class Form1 : Form
     {
         // --- OYUN NESNELERİ (OOP Polimorfizm) ---
-        // Her ikisi de 'Karakter' tipinde tutulur; ancak içlerine Savasci, Buyucu veya Okcu atanabilir.
+        // Her ikisi de 'Karakter' tipinde tutulur; ancak içlerine Savasci, Buyucu, Okcu veya OzelKarakter atanabilir.
         private Karakter? oyuncu;
         private Karakter? rakip;
+        private readonly Dictionary<string, Func<string, Karakter>> ozelSiniflar = new();
 
         // --- ARAYÜZ BİLEŞENLERİ ---
         private ComboBox cmbSinifSecimi = null!;
         private Button btnBaslat = null!;
+        private Button btnOzelKarakter = null!;
         private Button btnSaldir = null!;
         private PictureBox pbArena = null!;
         private ListBox lstSavasGunlugu = null!;
@@ -80,12 +83,26 @@ namespace SavasciOyunu
             btnBaslat.FlatAppearance.BorderSize = 0;
             btnBaslat.Click += (s, e) => OyunuBaslat(cmbSinifSecimi.SelectedItem?.ToString() ?? "Savaşçı");
 
+            btnOzelKarakter = new Button
+            {
+                Text = "+ Özel Sınıf",
+                Location = new Point(475, 15),
+                Size = new Size(130, 32),
+                BackColor = Color.FromArgb(142, 68, 173),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnOzelKarakter.FlatAppearance.BorderSize = 0;
+            btnOzelKarakter.Click += BtnOzelKarakter_Click;
+
             lblDurum = new Label
             {
                 Text = "Savaş Başladı!",
                 ForeColor = Color.Gold,
-                Location = new Point(490, 20),
-                Size = new Size(390, 25),
+                Location = new Point(615, 20),
+                Size = new Size(265, 25),
                 TextAlign = ContentAlignment.MiddleRight,
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold)
             };
@@ -141,9 +158,32 @@ namespace SavasciOyunu
             // Kontrolleri forma ekle
             this.Controls.AddRange(new Control[]
             {
-                lblSec, cmbSinifSecimi, btnBaslat, lblDurum,
+                lblSec, cmbSinifSecimi, btnBaslat, btnOzelKarakter, lblDurum,
                 pbArena, btnSaldir, lblGunluk, lstSavasGunlugu
             });
+        }
+
+        private void BtnOzelKarakter_Click(object? sender, EventArgs e)
+        {
+            using KarakterOlusturForm form = new KarakterOlusturForm();
+            if (form.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            string sinifAdi = form.SinifAdi;
+            int can = form.MaksimumCan;
+            int guc = form.TemelGuc;
+            int ekHasar = form.EkHasarSiniri;
+            Color renk = form.TemaRengi;
+
+            ozelSiniflar[sinifAdi] = (oyuncuAdi) => new OzelKarakter(oyuncuAdi, sinifAdi, can, guc, ekHasar, renk);
+
+            if (!cmbSinifSecimi.Items.Contains(sinifAdi))
+            {
+                cmbSinifSecimi.Items.Add(sinifAdi);
+            }
+
+            cmbSinifSecimi.SelectedItem = sinifAdi;
+            OyunuBaslat(sinifAdi);
         }
 
         /// <summary>
@@ -152,12 +192,19 @@ namespace SavasciOyunu
         private void OyunuBaslat(string secilenSinif)
         {
             // Oyuncu nesnesini seçime göre oluştur (Polimorfizm)
-            oyuncu = secilenSinif switch
+            if (ozelSiniflar.TryGetValue(secilenSinif, out var ozelUretici))
             {
-                "Büyücü" => new Buyucu("Sen (Büyücü)"),
-                "Okçu"   => new Okcu("Sen (Okçu)"),
-                _        => new Savasci("Sen (Savaşçı)")
-            };
+                oyuncu = ozelUretici($"Sen ({secilenSinif})");
+            }
+            else
+            {
+                oyuncu = secilenSinif switch
+                {
+                    "Büyücü" => new Buyucu("Sen (Büyücü)"),
+                    "Okçu"   => new Okcu("Sen (Okçu)"),
+                    _        => new Savasci("Sen (Savaşçı)")
+                };
+            }
 
             // Rakip için rastgele bir sınıf seç
             string[] siniflar = { "Savaşçı", "Büyücü", "Okçu" };
