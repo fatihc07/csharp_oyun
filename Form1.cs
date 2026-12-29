@@ -16,15 +16,26 @@ namespace SavasciOyunu
         private ComboBox cmbSinifSecimi = null!;
         private Button btnBaslat = null!;
         private Button btnSaldir = null!;
+        private Button btnOzelYetenek = null!;
+        private Button btnSavun = null!;
+        private Button btnIksir = null!;
         private PictureBox pbArena = null!;
         private ListBox lstSavasGunlugu = null!;
         private Label lblDurum = null!;
+        private Label lblSkor = null!;
+        private readonly ToolTip toolTip = new ToolTip();
+
+        // --- SKOR VE SEVİYE TAKİBİ ---
+        private int galibiyetSayisi = 0;
+        private int maglubiyetSayisi = 0;
+        private int oyuncuSeviye = 1;
 
         // --- ANİMASYON DEĞİŞKENLERİ ---
         private System.Windows.Forms.Timer animasyonTimer = null!;
         private int efektAdimi = 0;          // 0 = efekt yok, 1..10 = saldırı efekti oynuyor
         private bool oyuncuSaldiriyor = true; // Efektin yönünü belirler
         private string sonHasarYazisi = "";   // Ekranda uçan "-25 HP" yazısı
+        private Color efektRengi = Color.OrangeRed;
 
         public Form1()
         {
@@ -38,7 +49,7 @@ namespace SavasciOyunu
         private void FormuHazirla()
         {
             this.Text = "C# OOP Savaşçı Arenası";
-            this.Size = new Size(920, 640);
+            this.Size = new Size(920, 650);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -90,30 +101,37 @@ namespace SavasciOyunu
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold)
             };
 
+            lblSkor = new Label
+            {
+                Text = "Seviye: 1  |  Galibiyet: 0  |  Mağlubiyet: 0",
+                ForeColor = Color.LightSkyBlue,
+                Location = new Point(20, 52),
+                Size = new Size(860, 22),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold)
+            };
+
             // 2. Orta Alan: GDI+ ile Çizilen Savaş Arenası
             pbArena = new PictureBox
             {
-                Location = new Point(20, 65),
-                Size = new Size(860, 330),
+                Location = new Point(20, 80),
+                Size = new Size(860, 320),
                 BackColor = Color.FromArgb(32, 36, 50),
                 BorderStyle = BorderStyle.FixedSingle
             };
             pbArena.Paint += PbArena_Paint; // Çizim olayını bağlıyoruz
 
-            // 3. Alt Sol: Saldır Butonu
-            btnSaldir = new Button
-            {
-                Text = "⚔ SALDIR!",
-                Location = new Point(20, 415),
-                Size = new Size(240, 65),
-                BackColor = Color.FromArgb(231, 76, 60),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 15F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            btnSaldir.FlatAppearance.BorderSize = 0;
+            // 3. Alt Sol: Savaş Aksiyon Butonları (2x2 Düzen)
+            btnSaldir = AksiyonButonuOlustur("⚔ SALDIR", new Point(20, 435), Color.FromArgb(231, 76, 60));
             btnSaldir.Click += BtnSaldir_Click;
+
+            btnOzelYetenek = AksiyonButonuOlustur("✨ ÖZEL", new Point(145, 435), Color.FromArgb(142, 68, 173));
+            btnOzelYetenek.Click += BtnOzelYetenek_Click;
+
+            btnSavun = AksiyonButonuOlustur("🛡 SAVUN", new Point(20, 512), Color.FromArgb(41, 128, 185));
+            btnSavun.Click += BtnSavun_Click;
+
+            btnIksir = AksiyonButonuOlustur("🧪 İKSİR (2)", new Point(145, 512), Color.FromArgb(39, 174, 96));
+            btnIksir.Click += BtnIksir_Click;
 
             // 4. Alt Sağ: Savaş Günlüğü (Log)
             Label lblGunluk = new Label
@@ -127,7 +145,7 @@ namespace SavasciOyunu
             lstSavasGunlugu = new ListBox
             {
                 Location = new Point(280, 435),
-                Size = new Size(600, 145),
+                Size = new Size(600, 147),
                 BackColor = Color.FromArgb(18, 20, 28),
                 ForeColor = Color.Gainsboro,
                 BorderStyle = BorderStyle.FixedSingle,
@@ -141,9 +159,27 @@ namespace SavasciOyunu
             // Kontrolleri forma ekle
             this.Controls.AddRange(new Control[]
             {
-                lblSec, cmbSinifSecimi, btnBaslat, lblDurum,
-                pbArena, btnSaldir, lblGunluk, lstSavasGunlugu
+                lblSec, cmbSinifSecimi, btnBaslat, lblDurum, lblSkor,
+                pbArena, btnSaldir, btnOzelYetenek, btnSavun, btnIksir,
+                lblGunluk, lstSavasGunlugu
             });
+        }
+
+        private Button AksiyonButonuOlustur(string metin, Point konum, Color arkaPlan)
+        {
+            Button btn = new Button
+            {
+                Text = metin,
+                Location = konum,
+                Size = new Size(115, 70),
+                BackColor = arkaPlan,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btn.FlatAppearance.BorderSize = 0;
+            return btn;
         }
 
         /// <summary>
@@ -151,15 +187,16 @@ namespace SavasciOyunu
         /// </summary>
         private void OyunuBaslat(string secilenSinif)
         {
-            // Oyuncu nesnesini seçime göre oluştur (Polimorfizm)
+            // Oyuncu nesnesini seçime göre oluştur ve mevcut seviyesini uygula (Polimorfizm)
             oyuncu = secilenSinif switch
             {
                 "Büyücü" => new Buyucu("Sen (Büyücü)"),
                 "Okçu"   => new Okcu("Sen (Okçu)"),
                 _        => new Savasci("Sen (Savaşçı)")
             };
+            oyuncu.SeviyeUygula(oyuncuSeviye);
 
-            // Rakip için rastgele bir sınıf seç
+            // Rakip için rastgele bir sınıf seç ve oyuncunun seviyesine göre ölçekle
             string[] siniflar = { "Savaşçı", "Büyücü", "Okçu" };
             string rakipSinif = siniflar[new Random().Next(siniflar.Length)];
             rakip = rakipSinif switch
@@ -168,70 +205,166 @@ namespace SavasciOyunu
                 "Okçu"   => new Okcu("Rakip Okçu"),
                 _        => new Savasci("Rakip Savaşçı")
             };
+            rakip.SeviyeUygula(oyuncuSeviye);
 
             lstSavasGunlugu.Items.Clear();
-            GunlugeEkle($"Yeni savaş başladı! {oyuncu.Ad} vs {rakip.Ad}");
-            lblDurum.Text = "Sıra sende! Saldır butonuna bas.";
+            GunlugeEkle($"Yeni savaş başladı! {oyuncu.Ad} (Sv.{oyuncu.Seviye}) vs {rakip.Ad} (Sv.{rakip.Seviye})");
+            lblDurum.Text = "Sıra sende! Bir aksiyon seç.";
             lblDurum.ForeColor = Color.Gold;
-            btnSaldir.Enabled = true;
             efektAdimi = 0;
+
+            toolTip.SetToolTip(btnOzelYetenek, $"{oyuncu.OzelYetenekAdi} (Bekleme: 3 tur)");
+            SkoruGuncelle();
+            ButonlariGuncelle();
 
             pbArena.Invalidate(); // Arenayı yeniden çiz
         }
 
         /// <summary>
-        /// Saldır butonuna basıldığında önce Oyuncu, rakip hayattaysa ardından Rakip saldırır.
+        /// Normal saldırı butonu.
         /// </summary>
         private void BtnSaldir_Click(object? sender, EventArgs e)
         {
             if (oyuncu == null || rakip == null || !oyuncu.HayattaMi || !rakip.HayattaMi)
                 return;
 
-            // 1. Oyuncu saldırıyor (Karakter.Saldir metodu alt sınıfa göre çalışır!)
             int oyuncuHasari = oyuncu.Saldir(rakip);
             GunlugeEkle($"[SEN] {oyuncu.SinifAdi} saldırısı -> {rakip.Ad} -{oyuncuHasari} HP aldı! (Kalan: {rakip.Can})");
 
-            // Saldırı efektini başlat
-            oyuncuSaldiriyor = true;
-            sonHasarYazisi = $"-{oyuncuHasari} HP";
+            EfektiBaslat(oyuncuSaldiriyorMi: true, yazi: $"-{oyuncuHasari} HP", renk: Color.OrangeRed);
+            RakipSirasiVeArayuzGuncelle();
+        }
+
+        /// <summary>
+        /// Sınıfa özel yetenek butonu.
+        /// </summary>
+        private void BtnOzelYetenek_Click(object? sender, EventArgs e)
+        {
+            if (oyuncu == null || rakip == null || !oyuncu.HayattaMi || !rakip.HayattaMi)
+                return;
+
+            int hasar = oyuncu.OzelYetenekKullan(rakip);
+            if (hasar <= 0) return;
+
+            GunlugeEkle($"[ÖZEL] {oyuncu.OzelYetenekAdi} -> {rakip.Ad} -{hasar} HP aldı! (Kalan: {rakip.Can})");
+            EfektiBaslat(oyuncuSaldiriyorMi: true, yazi: $"★ -{hasar} HP", renk: Color.MediumOrchid);
+            RakipSirasiVeArayuzGuncelle();
+        }
+
+        /// <summary>
+        /// Savunma butonu: Gelen ilk saldırının hasarını %50 azaltır.
+        /// </summary>
+        private void BtnSavun_Click(object? sender, EventArgs e)
+        {
+            if (oyuncu == null || rakip == null || !oyuncu.HayattaMi || !rakip.HayattaMi)
+                return;
+
+            oyuncu.SavunmayaGec();
+            GunlugeEkle($"[SAVUNMA] {oyuncu.Ad} kalkan/savunma pozisyonuna geçti! (Sonraki hasar %50 azalacak)");
+            RakipSirasiVeArayuzGuncelle();
+        }
+
+        /// <summary>
+        /// İksir butonu: Oyuncunun canını yeniler.
+        /// </summary>
+        private void BtnIksir_Click(object? sender, EventArgs e)
+        {
+            if (oyuncu == null || rakip == null || !oyuncu.HayattaMi || !rakip.HayattaMi)
+                return;
+
+            int iyilesme = oyuncu.IksirIc();
+            if (iyilesme <= 0) return;
+
+            GunlugeEkle($"[İKSİR] {oyuncu.Ad} +{iyilesme} HP yeniledi! (Can: {oyuncu.Can}/{oyuncu.MaksimumCan}, Kalan iksir: {oyuncu.IksirHakki})");
+            EfektiBaslat(oyuncuSaldiriyorMi: false, yazi: $"+{iyilesme} HP", renk: Color.LimeGreen);
+            RakipSirasiVeArayuzGuncelle();
+        }
+
+        private void EfektiBaslat(bool oyuncuSaldiriyorMi, string yazi, Color renk)
+        {
+            oyuncuSaldiriyor = oyuncuSaldiriyorMi;
+            sonHasarYazisi = yazi;
+            efektRengi = renk;
             efektAdimi = 1;
             animasyonTimer.Start();
+        }
 
-            // Rakip öldü mü kontrol et
+        private void RakipSirasiVeArayuzGuncelle()
+        {
+            if (oyuncu == null || rakip == null) return;
+
             if (!rakip.HayattaMi)
             {
                 OyunuBitir(kazandiMi: true);
                 return;
             }
 
-            // 2. Rakip hayattaysa karşı saldırı yapar
+            bool savunduMu = oyuncu.SavunmadaMi;
             int rakipHasari = rakip.Saldir(oyuncu);
-            GunlugeEkle($"[RAKİP] {rakip.SinifAdi} saldırısı -> {oyuncu.Ad} -{rakipHasari} HP aldı! (Kalan: {oyuncu.Can})");
+            string savunmaNotu = savunduMu ? " (Savunma ile azaltıldı!)" : "";
+            GunlugeEkle($"[RAKİP] {rakip.SinifAdi} saldırısı -> {oyuncu.Ad} -{rakipHasari} HP aldı!{savunmaNotu} (Kalan: {oyuncu.Can})");
 
             if (!oyuncu.HayattaMi)
             {
                 OyunuBitir(kazandiMi: false);
+                return;
             }
 
+            oyuncu.TurGecir();
+            rakip.TurGecir();
+            ButonlariGuncelle();
             pbArena.Invalidate();
         }
 
         private void OyunuBitir(bool kazandiMi)
         {
-            btnSaldir.Enabled = false;
             if (kazandiMi)
             {
-                lblDurum.Text = "TEBRİKLER! SAVAŞI KAZANDIN!";
+                galibiyetSayisi++;
+                oyuncuSeviye++;
+                lblDurum.Text = $"TEBRİKLER! KAZANDIN! (Yeni Seviye: {oyuncuSeviye})";
                 lblDurum.ForeColor = Color.LightGreen;
-                GunlugeEkle(">>> ZAFER! Rakibi mağlup ettin!");
+                GunlugeEkle($">>> ZAFER! Rakibi mağlup ettin! Seviye atladın -> Sv.{oyuncuSeviye}");
             }
             else
             {
+                maglubiyetSayisi++;
                 lblDurum.Text = "YENİLDİN! Tekrar dene.";
                 lblDurum.ForeColor = Color.IndianRed;
                 GunlugeEkle(">>> MAĞLUBİYET! Karakterin düştü.");
             }
+            SkoruGuncelle();
+            ButonlariGuncelle();
             pbArena.Invalidate();
+        }
+
+        private void SkoruGuncelle()
+        {
+            lblSkor.Text = $"Seviye: {oyuncuSeviye}  |  Galibiyet: {galibiyetSayisi}  |  Mağlubiyet: {maglubiyetSayisi}  |  Özel Yetenek: {oyuncu?.OzelYetenekAdi ?? "-"}";
+        }
+
+        private void ButonlariGuncelle()
+        {
+            bool savasAktif = oyuncu != null && rakip != null && oyuncu.HayattaMi && rakip.HayattaMi;
+
+            btnSaldir.Enabled = savasAktif;
+            btnSavun.Enabled = savasAktif;
+
+            if (savasAktif && oyuncu != null)
+            {
+                btnOzelYetenek.Enabled = oyuncu.OzelYetenekBekleme == 0;
+                btnOzelYetenek.Text = oyuncu.OzelYetenekBekleme == 0
+                    ? "✨ ÖZEL"
+                    : $"✨ ÖZEL ({oyuncu.OzelYetenekBekleme})";
+
+                btnIksir.Enabled = oyuncu.IksirHakki > 0 && oyuncu.Can < oyuncu.MaksimumCan;
+                btnIksir.Text = $"🧪 İKSİR ({oyuncu.IksirHakki})";
+            }
+            else
+            {
+                btnOzelYetenek.Enabled = false;
+                btnIksir.Enabled = false;
+            }
         }
 
         private void GunlugeEkle(string mesaj)
@@ -279,7 +412,7 @@ namespace SavasciOyunu
                 int bitisX = oyuncuSaldiriyor ? 620 : 230;
                 int mevcutX = baslangicX + (bitisX - baslangicX) * efektAdimi / 10;
 
-                using (SolidBrush efektFirca = new SolidBrush(Color.OrangeRed))
+                using (SolidBrush efektFirca = new SolidBrush(efektRengi))
                 {
                     g.FillEllipse(efektFirca, mevcutX - 12, 185, 24, 24);
                 }
@@ -319,10 +452,19 @@ namespace SavasciOyunu
             }
             g.DrawRectangle(Pens.White, barX, barY, barGenislik, barYukseklik);
 
-            // İsim ve Can Yazısı
+            // İsim, Seviye ve Can Yazısı
             using (Font f = new Font("Segoe UI", 9.5F, FontStyle.Bold))
             {
-                g.DrawString($"{k.Ad} ({k.Can}/{k.MaksimumCan})", f, Brushes.White, barX, barY - 22);
+                g.DrawString($"{k.Ad} Sv.{k.Seviye} ({k.Can}/{k.MaksimumCan})", f, Brushes.White, barX, barY - 22);
+            }
+
+            // Savunma aktifse karakterin etrafına mavi kalkan halkası çiz
+            if (k.SavunmadaMi && k.HayattaMi)
+            {
+                using (Pen kalkanKalemi = new Pen(Color.DeepSkyBlue, 3))
+                {
+                    g.DrawEllipse(kalkanKalemi, x - 12, y - 18, 74, 130);
+                }
             }
 
             // 2. Karakter Gövdesi ve Kafası

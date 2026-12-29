@@ -8,6 +8,8 @@ namespace SavasciOyunu
     /// </summary>
     public class Buyucu : Karakter
     {
+        public override string OzelYetenekAdi => "Alev Fırtınası";
+
         public Buyucu(string ad)
             : base(ad, "Büyücü", maksimumCan: 95, temelGuc: 28, temaRengi: Color.MediumPurple)
         {
@@ -22,9 +24,20 @@ namespace SavasciOyunu
             // Temel güç (28) üzerine 0 ile 10 arası rastgele büyü hasarı eklenir
             int verilenHasar = TemelGuc + Rastgele.Next(0, 11);
 
-            hedef.HasarAl(verilenHasar);
+            return hedef.HasarAl(verilenHasar);
+        }
 
-            return verilenHasar;
+        /// <summary>
+        /// Büyücü'nün özel yeteneği: Alev Fırtınası ile yüksek hasar verir ve 15 HP can çalar.
+        /// </summary>
+        public override int OzelYetenekKullan(Karakter hedef)
+        {
+            if (OzelYetenekBekleme > 0) return 0;
+
+            OzelYetenekBekleme = 3;
+            int verilenHasar = (int)(TemelGuc * 1.6) + Rastgele.Next(8, 16);
+            Can = Math.Min(MaksimumCan, Can + 15);
+            return hedef.HasarAl(verilenHasar);
         }
     }
 }

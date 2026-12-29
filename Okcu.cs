@@ -8,6 +8,8 @@ namespace SavasciOyunu
     /// </summary>
     public class Okcu : Karakter
     {
+        public override string OzelYetenekAdi => "Üçlü Ok Yağmuru";
+
         public Okcu(string ad)
             : base(ad, "Okçu", maksimumCan: 110, temelGuc: 18, temaRengi: Color.ForestGreen)
         {
@@ -28,9 +30,23 @@ namespace SavasciOyunu
                 verilenHasar *= 2;
             }
 
-            hedef.HasarAl(verilenHasar);
+            return hedef.HasarAl(verilenHasar);
+        }
 
-            return verilenHasar;
+        /// <summary>
+        /// Okçu'nun özel yeteneği: Arka arkaya 3 ok fırlatarak toplam yüksek hasar verir.
+        /// </summary>
+        public override int OzelYetenekKullan(Karakter hedef)
+        {
+            if (OzelYetenekBekleme > 0) return 0;
+
+            OzelYetenekBekleme = 3;
+            int toplamHasar = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                toplamHasar += (int)(TemelGuc * 0.7) + Rastgele.Next(2, 7);
+            }
+            return hedef.HasarAl(toplamHasar);
         }
     }
 }

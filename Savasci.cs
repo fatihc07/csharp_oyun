@@ -8,6 +8,8 @@ namespace SavasciOyunu
     /// </summary>
     public class Savasci : Karakter
     {
+        public override string OzelYetenekAdi => "Ağır Kılıç Darbesi";
+
         // Yapıcı metot, 'base(...)' ile ana sınıfın (Karakter) yapıcı metoduna kendi değerlerini gönderir.
         public Savasci(string ad)
             : base(ad, "Savaşçı", maksimumCan: 140, temelGuc: 22, temaRengi: Color.Crimson)
@@ -24,9 +26,19 @@ namespace SavasciOyunu
             int verilenHasar = TemelGuc + Rastgele.Next(0, 9);
 
             // Hedef karaktere hesaplanan hasarı uygula
-            hedef.HasarAl(verilenHasar);
+            return hedef.HasarAl(verilenHasar);
+        }
 
-            return verilenHasar;
+        /// <summary>
+        /// Savaşçı'nın özel yeteneği: Ağır Kılıç Darbesi ile çok yüksek tekli hasar verir.
+        /// </summary>
+        public override int OzelYetenekKullan(Karakter hedef)
+        {
+            if (OzelYetenekBekleme > 0) return 0;
+
+            OzelYetenekBekleme = 3;
+            int verilenHasar = (int)(TemelGuc * 1.8) + Rastgele.Next(5, 13);
+            return hedef.HasarAl(verilenHasar);
         }
     }
 }

@@ -1,5 +1,11 @@
 # Sürüm Notları
 
+## Son Güncellemeler (Savaşçı Arenası Geliştirmeleri)
+- **Özel Yetenekler:** Her sınıfa özel polimorfik yetenek eklendi (`Ağır Kılıç Darbesi`, `Alev Fırtınası`, `Üçlü Ok Yağmuru`) ve 3 turluk bekleme süresi eklendi.
+- **Savunma ve İksir:** Gelen saldırı hasarını %50 azaltan **Savun** butonu (mavi kalkan efektiyle) ve savaş başına 2 kullanımlık **İksir** (can yenileme) butonu eklendi.
+- **Skor ve Seviye Sistemi:** Galibiyet/mağlubiyet sayacı ile galibiyetlerde seviye atlama (`Sv.`) ve can/güç artışı eklendi.
+- **Proje Derleme Düzeltmesi:** `SavasciOyunu.csproj` içine `KarakterHavuzu` klasörünü hariç tutan ayar eklendi.
+
 ## Son Güncellemeler (Tam Ekran Başlangıç)
 - **Tam Ekran Açılış:** `KarakterHavuzu` penceresi ilk açıldığında tam ekran (`WindowState="Maximized"`) olarak açılacak şekilde güncellendi.
 
