@@ -1,25 +1,32 @@
 {
   "format": 1,
   "restore": {
-    "/Users/fc07/Desktop/csharp_oyun/KarakterHavuzu/KarakterHavuzu.csproj": {}
+    "C:\\Users\\ibrahim\\Desktop\\csharp_oyun\\KarakterHavuzu\\KarakterHavuzu.csproj": {}
   },
   "projects": {
-    "/Users/fc07/Desktop/csharp_oyun/KarakterHavuzu/KarakterHavuzu.csproj": {
+    "C:\\Users\\ibrahim\\Desktop\\csharp_oyun\\KarakterHavuzu\\KarakterHavuzu.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/fc07/Desktop/csharp_oyun/KarakterHavuzu/KarakterHavuzu.csproj",
+        "projectUniqueName": "C:\\Users\\ibrahim\\Desktop\\csharp_oyun\\KarakterHavuzu\\KarakterHavuzu.csproj",
         "projectName": "KarakterHavuzu",
-        "projectPath": "/Users/fc07/Desktop/csharp_oyun/KarakterHavuzu/KarakterHavuzu.csproj",
-        "packagesPath": "/Users/fc07/.nuget/packages/",
-        "outputPath": "/Users/fc07/Desktop/csharp_oyun/KarakterHavuzu/obj/",
+        "projectPath": "C:\\Users\\ibrahim\\Desktop\\csharp_oyun\\KarakterHavuzu\\KarakterHavuzu.csproj",
+        "packagesPath": "C:\\Users\\ibrahim\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ibrahim\\Desktop\\csharp_oyun\\KarakterHavuzu\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files\\DevExpress 26.1\\Components\\Offline Packages"
+        ],
         "configFilePaths": [
-          "/Users/fc07/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\ibrahim\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 26.1.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\DevExpress 26.1\\Components\\System\\Components\\Packages": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -74,26 +81,12 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.34, 8.0.34]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Host.osx-arm64",
-              "version": "[8.0.34, 8.0.34]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.34, 8.0.34]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/11.0.100/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
